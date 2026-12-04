@@ -42,7 +42,8 @@ do
         continue;
     }
 
-    var timer = Stopwatch.StartNew();
+    var timer = new Stopwatch();
+    timer.Start();
     ListNode res;
     try
     {
