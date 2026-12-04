@@ -158,6 +158,12 @@ namespace HugeInteger.Library
             throw new NotImplementedException();
         }
 
+        public static ListNode operator *(ListNode num1, ListNode num2) =>
+            Worker.Multiply(num1, num2);
+
+        public static ListNode operator /(ListNode num1, ListNode num2) =>
+            Worker.Divide(num1, num2);
+
         public static ListNode operator +(ListNode num1, ListNode num2)
 
         {
