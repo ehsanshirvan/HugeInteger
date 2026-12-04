@@ -27,6 +27,7 @@ namespace HugeInteger.Library
             Operations.Add('+', new Operate(AddTwoNumbers));
             Operations.Add('-', new Operate(SubtractTwoNumbers));
             Operations.Add('*', new Operate(Multiply));
+            Operations.Add('/', new Operate(Divide));
 
         }
 
@@ -123,138 +124,18 @@ namespace HugeInteger.Library
 
         }
 
-        public static ListNode Multiply(ListNode num1, ListNode num2)
-        {
+        public static ListNode Multiply(ListNode num1, ListNode num2) =>
+            DecimalArithmetic.Multiply(num1, num2);
 
-            var res = new ListNode();
-            var num1LengthIsInRange = _lengthIsValid(num1);
-            var num2LengthIsInRange = _lengthIsValid(num2);
+        public static ListNode Divide(ListNode num1, ListNode num2) =>
+            DecimalArithmetic.Divide(num1, num2);
 
-            if (num1LengthIsInRange && num2LengthIsInRange)
-            {
-                var num1ContentIsValid = _validateContent(num1);
-                var num2ContentIsValid = _validateContent(num2);
-
-                if (num1ContentIsValid && num2ContentIsValid)
-                {
-                    var num1Count = _getLength(num1);
-                    var num2Count = _getLength(num2);
-
-                    if (num1Count == 0)
-                    {
-                        res = num2;
-                        return res;
-                    }
-
-                    if (num2Count == 0)
-                    {
-                        res = num1;
-                        return res;
-                    }
-
-                    if (num1 == num2)
-                        return res;
-
-                    var num1Str = num1.ToString().Replace(",", "");
-                    var num2Str = num2.ToString().Replace(",", "");
-
-
-                    res = num1 > num2 ? _karatsubaMultiply(num1Str,
-                        num2Str) : _karatsubaMultiply(num2Str, num1Str);
-
-                    /*
-                     res = num1 > num2 ? _multiply(num1,
-                         num2) : _multiply(num2, num1);
-                    */
-                }
-
-                ListNode finalResult = _refineResult(res, false);
-                return finalResult;
-            }
-            return null;
-
-
-            //-----------------------------------------
-
-
-
-            return res;
-        }
-
-        public static ListNode GetNum(string numStr)
-        {
-            return _getNum(numStr);
-        }
-
-
-
+        public static ListNode? GetNum(string? numStr) =>
+            DecimalArithmetic.Parse(numStr);
 
         #endregion
 
         #region Private Methods
-
-        private static ListNode _getNum(string s)
-        {
-            if (string.IsNullOrEmpty(s))
-                return null;
-            var reversStr = s.Trim().Reverse().ToList();
-            try
-            {
-                var tmp = new ListNode();
-                var res = tmp;
-                for (int i = 0; i < reversStr.Count; i++)
-                {
-                    tmp.Val = int.Parse(reversStr[i].ToString());
-                    if (i + 1 < reversStr.Count)
-                    {
-                        var next = new ListNode(int.Parse(reversStr[i + 1].ToString()));
-                        tmp.Next = next;
-                    }
-
-                    tmp = tmp.Next;
-                }
-
-                return res;
-            }
-            catch (Exception ex)
-            {
-                return null;
-            }
-
-        }
-
-        private static string _stringAddtion(string a, string b)
-        {
-            string result = "";
-            //a is always the smallest in length
-            if (a.Length > b.Length)
-            {
-                _swap(ref a, ref b);
-            }
-            a = a.PadLeft(b.Length, '0');
-            int length = a.Length;
-            int carry = 0, res;
-            for (int i = length - 1; i >= 0; i--)
-            {
-                int num1 = int.Parse(a.Substring(i, 1));
-                int num2 = int.Parse(b.Substring(i, 1));
-                res = (num1 + num2 + carry) % 10;
-                carry = (num1 + num2 + carry) / 10;
-                result = result.Insert(0, res.ToString());
-            }
-            if (carry != 0)
-                result = result.Insert(0, carry.ToString());
-            return _sanitizeResult(result);
-        }
-
-
-        private static void _swap(ref string num1, ref string num2)
-        {
-            var tmp = num1;
-            num1 = num2;
-            num2 = tmp;
-        }
-
 
         private static string _getExistOperators()
         {
@@ -458,174 +339,6 @@ namespace HugeInteger.Library
 
         }
 
-        private static ListNode _multiply(ListNode num1, ListNode num2)
-        {
-            if (num2.ToString().Length == 1 && num2.Val == 0)
-                return new ListNode(0);
-
-            if (num2.ToString().Length == 1 && num2.Val == 1)
-                return num1;
-
-            var tmp = new ListNode();
-            tmp = num1;
-            var res = num1;
-            var counter = new ListNode(1);
-            while (counter < num2)
-            {
-                res = res + num1;
-                counter += new ListNode(1);
-            }
-
-            return res;
-        }
-
-
-        //----------------------------------------
-
-        private static ListNode _karatsubaMultiply(string num1Str, string num2Str)
-        {
-            var num1 = _getNum(num1Str);
-            var num2 = GetNum(num2Str);
-
-            ListNode res = null;
-            if (num1Str.Length == 1 || num2Str.Length == 1)
-            {
-
-                res = _getNum((long.Parse(num1Str) * long.Parse(num2Str)).ToString());
-            }
-
-            else if (num1Str.Length == 0 || num2Str.Length == 0)
-                return res;
-
-            else
-            {
-                int cutPos = _getCutPosition(num1, num2);
-                string a = _getFirstPart(num1, cutPos);
-                string b = _getSecondPart(num1, cutPos);
-                string c = _getFirstPart(num2, cutPos);
-                string d = _getSecondPart(num2, cutPos);
-                ListNode ac = _karatsubaMultiply(a, c);
-                ListNode bd = _karatsubaMultiply(b, d);
-                ListNode ab_cd = _karatsubaMultiply(_stringAddtion(a, b), _stringAddtion(c, d));
-                res = _getNum(_calculateResult(ac, bd, ab_cd, b.Length + d.Length));
-            }
-
-            return res;
-
-        }
-
-        private static int _getCutPosition(string first, string second)
-        {
-            int min = Math.Min(first.Length, second.Length);
-            if (min == 1)
-                return 1;
-            if (min % 2 == 0)
-                return min / 2;
-            return min / 2 + 1;
-        }
-
-        private static int _getCutPosition(ListNode num1, ListNode num2)
-        {
-
-            var first = num1 != null ?
-                num1.ToString().Replace(",", "") : string.Empty;
-            var second = num2 != null ?
-                num2.ToString().Replace(",", "") : string.Empty;
-            return _getCutPosition(first, second);
-        }
-
-        private static string _calculateResult(ListNode acObj, ListNode bdObj,
-            ListNode ab_cdObj, int padding)
-        {
-            string ac = acObj.ToString().Replace(",", "");
-            string bd = bdObj.ToString().Replace(",", "");
-            string ab_cd = ab_cdObj.ToString().Replace(",", "");
-
-            string term0 = _stringSubtraction(_stringSubtraction(ab_cd, ac), bd);
-            string term1 = term0.PadRight(term0.Length + padding / 2, '0');
-            string term2 = ac.PadRight(ac.Length + padding, '0');
-            return _stringAddtion(_stringAddtion(term1, term2), bd);
-        }
-
-        private static string _stringSubtraction(string a, string b)
-        {
-            bool resultNegative = false;
-            string result = "";
-            //a should be the larger number
-            if (_stringIsSmaller(a, b))
-            {
-                _swap(ref a, ref b);
-                resultNegative = true;
-            }
-            b = b.PadLeft(a.Length, '0');
-            int length = a.Length;
-            int carry = 0, res;
-            for (int i = length - 1; i >= 0; i--)
-            {
-                bool nextCarry = false;
-                int num1 = int.Parse(a.Substring(i, 1));
-                int num2 = int.Parse(b.Substring(i, 1));
-                if (num1 - carry < num2)
-                {
-                    num1 = num1 + 10;
-                    nextCarry = true;
-                }
-                res = (num1 - num2 - carry);
-                result = result.Insert(0, res.ToString());
-                if (nextCarry)
-                    carry = 1;
-                else
-                    carry = 0;
-            }
-            result = _sanitizeResult(result);
-            if (resultNegative)
-                return result.Insert(0, "-");
-            return result;
-        }
-
-        private static string _getFirstPart(ListNode num1, int cutPos)
-        {
-            var str = num1 != null ?
-                num1.ToString().Replace(",", "") : string.Empty;
-
-            if (str.Length == 0)
-                return str;
-            return str.Remove(str.Length - cutPos);
-        }
-
-        private static string _getSecondPart(ListNode num1, int cutPos)
-        {
-            var str = num1 != null ?
-                num1.ToString().Replace(",", "") : string.Empty;
-            if (str.Length == 0)
-                return str;
-            return str.Substring(str.Length - cutPos);
-        }
-
-        private static string _sanitizeResult(string result)
-        {
-            result = result.TrimStart(new char[] { '0' });
-            if (result.Length == 0)
-                result = "0";
-            return result;
-        }
-        private static bool _stringIsSmaller(string a, string b)
-        {
-            if (a.Length < b.Length)
-                return true;
-            if (a.Length > b.Length)
-                return false;
-            char[] arrayA = a.ToCharArray();
-            char[] arrayB = b.ToCharArray();
-            for (int i = 0; i < arrayA.Length; i++)
-            {
-                if (arrayA[i] < arrayB[i])
-                    return true;
-                if (arrayA[i] > arrayB[i])
-                    return false;
-            }
-            return false;
-        }
         #endregion
     }
 }

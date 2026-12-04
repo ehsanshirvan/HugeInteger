@@ -10,8 +10,13 @@ do
     Console.Write("num2 = ");
     var num2str = ConsoleWorker.GetInput();
 
-    ListNode num1 = Worker.GetNum(num1str);
-    ListNode num2 = Worker.GetNum(num2str);
+    var num1 = Worker.GetNum(num1str);
+    var num2 = Worker.GetNum(num2str);
+    if (num1 is null || num2 is null)
+    {
+        Console.WriteLine("Enter two valid integers.");
+        continue;
+    }
 
     ListNode num11 = num1.DeepClone();
     ListNode num22 = num2.DeepClone();
@@ -30,9 +35,24 @@ do
         continue;
     }
 
-    var timer = new Stopwatch();
-    timer.Start();
-    var res = Worker.DoOperate(num11, num22, op);
+    if ((op is '+' or '-') &&
+        (num1.ToString().StartsWith('-') || num2.ToString().StartsWith('-')))
+    {
+        Console.WriteLine("\nNegative operands for addition and subtraction are not supported.");
+        continue;
+    }
+
+    var timer = Stopwatch.StartNew();
+    ListNode res;
+    try
+    {
+        res = Worker.DoOperate(num11, num22, op);
+    }
+    catch (DivideByZeroException)
+    {
+        Console.WriteLine("\nCannot divide by zero.");
+        continue;
+    }
     timer.Stop();
     var takenTimeToOperate = timer.ElapsedMilliseconds / 1000;
     Console.WriteLine($"\n{num1} {op} {num2} = {res}");
